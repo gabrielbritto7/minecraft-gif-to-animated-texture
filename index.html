@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <link rel="icon" type="image/png" href="favicon.png">
+
+    <title> .</title>
+    <meta charset="UTF-8">
+    <meta name="description" content="A bit hard to use; meant for those who know what they're doing."/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+    <!-- Dependência principal (mantida) -->
+    <script src="https://unpkg.com/gif-frames@0.4.0/dist/gif-frames.min.js"></script>
+
+    <style>
+      :root{
+        --bg:#0b0f17;
+        --panel: rgba(255,255,255,.05);
+        --panel2: rgba(255,255,255,.07);
+        --stroke: rgba(255,255,255,.12);
+        --text: rgba(255,255,255,.92);
+        --muted: rgba(255,255,255,.66);
+        --accent:#1d1b1b;
+        --accent2:#000000;
+        --danger:#ff5b7a;
+        --warn:#fbbf24;
+        --good:#34d399;
+        --radius: 18px;
+        --shadow: 0 18px 60px rgba(0,0,0,.45);
+        --shadow2: 0 10px 30px rgba(0,0,0,.30);
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      }
+
+      *{ box-sizing:border-box; }
+      html,body{ height:100%; }
+      body{
+        margin:0;
+        font-family: var(--sans);
+        background:
+          radial-gradient(1200px 800px at 12% -10%, rgba(124,92,255,.25), transparent 55%),
+          radial-gradient(1000px 700px at 92% 0%, rgba(46,229,157,.18), transparent 55%),
+          radial-gradient(900px 700px at 50% 110%, rgba(255,255,255,.10), transparent 60%),
+          var(--bg);
+        color: var(--text);
+      }
+
+      a{ color:inherit; opacity:.9; }
+      a:hover{ opacity:1; }
+
+      .wrap{
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 22px 16px 40px;
+      }
+
+      .topbar{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+
+      .brand{
+        display:flex; align-items:center; gap:12px;
+      }
+      .logo{
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  background-image: url("logo.png");
+  background-size: cover;       /* preenche */
+  background-position: center;  /* centraliza */
+  background-repeat: no-repeat;
+  box-shadow: var(--shadow2);
+  overflow: hidden;
+}
+.logo:before{ display:none; } /* remove o brilho que eu coloquei */
+
+      .brandText{ display:flex; flex-direction:column; gap:2px; }
+      .brandText strong{ font-size:16px; letter-spacing:.2px; }
+      .brandText span{ font-size:12px; color: var(--muted); }
+
+      .pill{
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        padding: 9px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--stroke);
+        background: rgba(255,255,255,.04);
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .dot{
+        width: 9px; height: 9px; border-radius: 50%;
+        background: var(--warn);
+        box-shadow: 0 0 0 6px rgba(251,191,36,.12);
+      }
+
+      .grid{
+        display:grid;
+        grid-template-columns: 420px 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 980px){
+        .grid{ grid-template-columns: 1fr; }
+      }
+
+      .card{
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--stroke);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow:hidden;
+      }
+      .cardHead{
+        padding: 16px 16px 12px;
+        border-bottom: 1px solid rgba(255,255,255,.09);
+        display:flex;
+        align-items:flex-start;
+        justify-content:space-between;
+        gap: 10px;
+      }
+      .cardHead h2{
+        margin:0;
+        font-size: 14px;
+        letter-spacing:.2px;
+      }
+      .cardHead p{
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height:1.4;
+      }
+      .cardBody{ padding: 14px 16px 16px; }
+
+      .form{
+        display:grid;
+        gap: 12px;
+      }
+
+      .row2{
+        display:grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      @media (max-width: 520px){
+        .row2{ grid-template-columns: 1fr; }
+      }
+
+      .field{
+        display:grid;
+        gap: 6px;
+      }
+      label{
+        font-size: 12px;
+        color: var(--muted);
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap: 10px;
+      }
+      .hint{
+        font-family: var(--mono);
+        font-size: 11px;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.08);
+        border: 1px solid rgba(255,255,255,.10);
+        color: rgba(255,255,255,.75);
+      }
+
+      input[type="number"],
+      input[type="text"],
+      input[type="color"],
+      select,
+      textarea{
+        width: 100%;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,.14);
+        background: rgba(0,0,0,.18);
+        color: var(--text);
+        padding: 11px 12px;
+        outline:none;
+        transition: border-color .15s, background .15s;
+      }
+      select{ padding: 11px 10px; }
+      textarea{
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.35;
+        resize: vertical;
+      }
+      input:focus, select:focus, textarea:focus{
+        border-color: rgba(124,92,255,.70);
+        background: rgba(0,0,0,.25);
+      }
+
+      /* file input + dropzone */
+      #gif{ display:none; }
+      .dropzone{
+        display:flex;
+        align-items:center;
+        gap: 12px;
+        padding: 14px;
+        border-radius: 16px;
+        border: 1px dashed rgba(255,255,255,.22);
+        background: rgba(255,255,255,.03);
+        cursor:pointer;
+        user-select:none;
+        transition: transform .08s, background .15s, border-color .15s;
+      }
+      .dropzone:hover{
+        background: rgba(255,255,255,.05);
+        border-color: rgba(124,92,255,.45);
+      }
+      .dropzone:active{ transform: translateY(1px); }
+      .dzIcon{
+        width: 46px;
+        height: 46px;
+        border-radius: 16px;
+        display:grid;
+        place-items:center;
+        font-weight: 800;
+        letter-spacing:.2px;
+        background: rgba(124,92,255,.18);
+        border: 1px solid rgba(124,92,255,.28);
+        color: rgba(255,255,255,.9);
+      }
+      .dzText{
+        display:flex;
+        flex-direction:column;
+        gap: 2px;
+      }
+      .dzText strong{ font-size: 13px; }
+      .dzText span{ font-size: 12px; color: var(--muted); }
+
+      .toggle{
+        display:flex;
+        gap: 10px;
+        align-items:flex-start;
+        padding: 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,.12);
+        background: rgba(0,0,0,.16);
+      }
+      .toggle input{ margin-top: 2px; transform: scale(1.1); }
+      .toggle b{ font-size: 13px; }
+      .toggle p{ margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height:1.45; }
+
+      .status{
+        padding: 12px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,.10);
+        background: rgba(255,255,255,.04);
+        color: rgba(255,255,255,.80);
+        font-size: 13px;
+        line-height:1.35;
+        display:flex;
+        gap: 10px;
+        align-items:flex-start;
+      }
+      .status .ic{
+        width: 26px; height: 26px; border-radius: 10px;
+        display:grid; place-items:center;
+        font-weight: 900;
+        background: rgba(251,191,36,.12);
+        border: 1px solid rgba(251,191,36,.22);
+        color: var(--warn);
+        flex: 0 0 auto;
+      }
+      .status.error .ic{
+        background: rgba(255,91,122,.12);
+        border-color: rgba(255,91,122,.24);
+        color: var(--danger);
+      }
+      .status.ok .ic{
+        background: rgba(52,211,153,.12);
+        border-color: rgba(52,211,153,.22);
+        color: var(--good);
+      }
+
+      /* right side preview */
+      .stage{
+        border-radius: var(--radius);
+        border: 1px solid rgba(255,255,255,.12);
+        background: rgba(0,0,0,.20);
+        overflow:hidden;
+        box-shadow: var(--shadow2);
+        display:grid;
+        place-items:center;
+        padding: 12px;
+        min-height: 340px;
+      }
+      canvas{
+        image-rendering: pixelated;
+        max-width: 100%;
+        height: auto;
+      }
+
+      .actions{
+        display:flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      button{
+        border: 0;
+        cursor:pointer;
+        border-radius: 14px;
+        padding: 11px 12px;
+        font-weight: 700;
+        letter-spacing:.2px;
+        background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(46,229,157,.70));
+        color: #0b0f17;
+        box-shadow: 0 12px 30px rgba(124,92,255,.18);
+        transition: transform .08s, filter .15s;
+      }
+      button:hover{ filter: brightness(1.05); }
+      button:active{ transform: translateY(1px); }
+
+      .btnGhost{
+        background: rgba(255,255,255,.06);
+        color: var(--text);
+        border: 1px solid rgba(255,255,255,.12);
+        box-shadow:none;
+      }
+
+      details{
+        border: 1px solid rgba(255,255,255,.10);
+        border-radius: 14px;
+        padding: 10px 12px;
+        background: rgba(0,0,0,.14);
+      }
+      details summary{
+        cursor:pointer;
+        color: rgba(255,255,255,.85);
+        font-size: 13px;
+        user-select:none;
+      }
+      details[open] summary{ margin-bottom: 10px; }
+
+      .codeTitle{
+        font-family: var(--mono);
+        font-size: 13px;
+        color: rgba(255,255,255,.9);
+      }
+      .foot{
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      /* hide background field until contain */
+      #backgroundRow{ display:none; }
+    </style>
+  </head>
+
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div class="brandText">
+            <strong>GIF → Animated Texture</strong>
+            <span></span>
+          </div>
+        </div>
+        <div class="pill">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusTextMini">Esperando</span>
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- LEFT -->
+        <section class="card">
+          <div class="cardHead">
+            <div>
+              <h2>亥.</h2>
+              <p>Faça o upload, escolha o tamanho/ajuste e gere a textura + mcmeta.</p>
+            </div>
+            <span class="hint"></span>
+          </div>
+
+          <div class="cardBody">
+            <!-- Error/Status (uses the same #error id) -->
+            <div class="status" id="statusBox">
+              <div class="ic" id="statusIcon">!</div>
+              <div>
+                <div style="font-weight:800; margin-bottom:2px" id="statusTitle">Ready</div>
+                <div id="error">Escolha um GIF para começar</div>
+              </div>
+            </div>
+
+            <div class="form" style="margin-top:12px">
+              <!-- File input kept with same id -->
+              <input type="file" id="gif" accept="image/gif">
+              <label class="dropzone" for="gif" id="dropzone">
+                <div class="dzIcon">GIF</div>
+                <div class="dzText">
+                  <strong>Selecione ou arraste um GIF aqui.</strong>
+                  <span></span>
+                </div>
+              </label>
+
+              <div class="row2">
+                <div class="field">
+                  <label for="width">Largura <span class="hint">px</span></label>
+                  <input type="number" id="width" value="64">
+                </div>
+                <div class="field">
+                  <label for="height">Altura <span class="hint">px</span></label>
+                  <input type="number" id="height" value="64">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="fit">Como ajustar a imagem? <span class="hint">cover/contain</span></label>
+                <select id="fit">
+                  <option value="cover" selected>CENTRALIZADO (Parte da imagem pode ser cortada.)</option>
+                  <option value="contain">CONTAIN (Lado mais longo troca as bordas por espaços)</option>
+                  <option value="stretch">ESTICAR</option>
+                </select>
+              </div>
+
+              <div class="field" id="backgroundRow">
+                <label for="background">Background colour <span class="hint">contain only</span></label>
+                <input type="color" id="background" value="#000000">
+              </div>
+
+              <div class="field">
+                <label for="ticks">Ticks per frame <span class="hint">20 ticks = 1s</span></label>
+                <input type="number" id="ticks" value="1">
+              </div>
+
+              <div class="toggle">
+                <input type="checkbox" id="transparent">
+                <div>
+                  <b>Transparente?</b>
+                  <p>
+                     <a href="" target="_blank" rel="noreferrer"></a>
+                  </p>
+                </div>
+              </div>
+
+              <div class="foot">
+                 <a href="https://discord.gg/Mq6dMDW5RP" target="_blank" rel="noreferrer">亥.</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT -->
+        <section class="card">
+          <div class="cardHead">
+            <div>
+              <h2>Preview & Saída</h2>
+              <p>A preview é reproduzida automaticamente em loop.</p>
+            </div>
+            <span class="hint">pixelated</span>
+          </div>
+
+          <div class="cardBody">
+            <div class="stage">
+              <canvas id="preview"></canvas>
+            </div>
+
+            <div class="actions">
+              <div class="codeTitle"><code>NOME_DO_ITEM.png</code></div>
+              <button id="download" class="btnGhost" type="button">Download PNG</button>
+            </div>
+
+            <div style="margin-top:12px">
+              <details id="output-details">
+                <summary>Ver frames da textura</summary>
+                <div class="stage" style="min-height:220px; margin-top:10px">
+                  <canvas id="output"></canvas>
+                </div>
+              </details>
+            </div>
+
+            <div style="margin-top:14px">
+              <div class="codeTitle" style="margin-bottom:8px"><code>NOME_DO_ITEM.png.mcmeta</code></div>
+              <textarea id="frametime" rows="6" cols="20" readonly></textarea>
+            </div>
+
+            <div class="foot">
+               <a href="" target="_blank" rel="noreferrer"></a>
+              
+              <a href="" target="_blank" rel="noreferrer"></a>
+              <a href="" target="_blank" rel="noreferrer"></a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+let url;
+let frames = null;
+
+function setMiniStatus(kind, text){
+  const dot = document.getElementById('statusDot');
+  const mini = document.getElementById('statusTextMini');
+  mini.textContent = text;
+
+  if(kind === 'ok'){
+    dot.style.background = 'var(--good)';
+    dot.style.boxShadow = '0 0 0 6px rgba(52,211,153,.12)';
+  }else if(kind === 'error'){
+    dot.style.background = 'var(--danger)';
+    dot.style.boxShadow = '0 0 0 6px rgba(255,91,122,.12)';
+  }else{
+    dot.style.background = 'var(--warn)';
+    dot.style.boxShadow = '0 0 0 6px rgba(251,191,36,.12)';
+  }
+}
+
+function setStatus(kind, title, message){
+  const box = document.getElementById('statusBox');
+  const icon = document.getElementById('statusIcon');
+  const stTitle = document.getElementById('statusTitle');
+
+  box.classList.remove('ok','error');
+  if(kind === 'ok'){
+    box.classList.add('ok');
+    icon.textContent = '✓';
+    setMiniStatus('ok', title);
+  }else if(kind === 'error'){
+    box.classList.add('error');
+    icon.textContent = '×';
+    setMiniStatus('error', title);
+  }else{
+    icon.textContent = '!';
+    setMiniStatus('warn', title);
+  }
+  stTitle.textContent = title;
+  error.textContent = message;
+}
+
+function loadFile(file) {
+  if (!file) return;
+  setStatus('warn', 'Loading GIF…', 'Reading file bytes.');
+  if (file.type !== 'image/gif') {
+    return setStatus('error', 'Not a GIF', 'Please upload a .gif file.');
+  }
+  if (url) {
+    URL.revokeObjectURL(url);
+  }
+  url = URL.createObjectURL(file);
+  loadFrames();
+}
+
+function loadFrames() {
+  if (!url) return;
+  setStatus('warn', 'Decoding…', 'Extracting frames from the GIF.');
+  gifFrames({
+    url,
+    frames: 'all',
+    outputType: 'canvas',
+    cumulative: !isTransparent.checked
+  }).then(frameData => {
+    frames = frameData.map(frame => frame.getImage());
+    setStatus('ok', 'Pronto', `Loaded ${frames.length} frame(s). Adjust settings if needed.`);
+    update();
+  }).catch(error => {
+    alert(error.stack.includes('Array buffer allocation failed')
+      ? 'Your computer does not have enough memory to hold all of the gif frames at once. Maybe try shrinking the gif before uploading it here.'
+      : error.stack);
+    setStatus('error', 'Decode failed', 'Could not decode GIF frames (memory or corrupted GIF).');
+  });
+}
+
+let previewIntervalID = null;
+function update() {
+  if (previewIntervalID) {
+    clearInterval(previewIntervalID);
+    previewIntervalID = null;
+  }
+  if (!frames) return;
+
+  const width = +options.width.value >> 0;
+  const height = +options.height.value >> 0;
+  const fit = options.fit.value;
+  const background = options.background.value;
+  const ticks = +options.ticks.value >> 0;
+
+  // show/hide background control (UI only)
+  const backgroundRow = document.getElementById('backgroundRow');
+  backgroundRow.style.display = (fit === 'contain') ? 'grid' : 'none';
+
+  error.textContent = '';
+  if (isNaN(width)) return setStatus('error','Invalid width',"Width isn't a number.");
+  if (width < 1) return setStatus('error','Invalid width','Width is too small.');
+  if (isNaN(height)) return setStatus('error','Invalid height',"Height isn't a number.");
+  if (height < 1) return setStatus('error','Invalid height','Height is too small.');
+  if (isNaN(ticks)) return setStatus('error','Invalid ticks',"Ticks isn't a number.");
+  if (ticks < 1) return setStatus('error','Invalid ticks','Ticks is too small.');
+
+  preview.width = output.width = width;
+  preview.height = height;
+  output.height = height * frames.length;
+  outputDetails.open = output.height < 1000;
+
+  frameTime.value = JSON.stringify({
+    animation: { frametime: ticks }
+  }, null, 2);
+
+  // clear output before drawing (keeps same behaviour, just avoids artifacting)
+  oc.clearRect(0, 0, output.width, output.height);
+
+  if (fit === 'contain') {
+    oc.fillStyle = background;
+    oc.fillRect(0, 0, output.width, output.height);
+  }
+
+  frames.forEach((frame, i) => {
+    switch (fit) {
+      case 'cover': {
+        let scale;
+        if (frame.width / frame.height < width / height) {
+          scale = width / frame.width;
+        } else {
+          scale = height / frame.height;
+        }
+        oc.drawImage(
+          frame,
+          (frame.width - width / scale) / 2,
+          (frame.height - height / scale) / 2,
+          width / scale,
+          height / scale,
+          0,
+          i * height,
+          width,
+          height
+        );
+        break;
+      }
+      case 'contain': {
+        let scale;
+        if (frame.width / frame.height > width / height) {
+          scale = width / frame.width;
+        } else {
+          scale = height / frame.height;
+        }
+        oc.drawImage(
+          frame,
+          width / 2 - scale * frame.width / 2,
+          height / 2 - scale * frame.height / 2 + i * height,
+          scale * frame.width,
+          scale * frame.height
+        );
+        break;
+      }
+      case 'stretch': {
+        oc.drawImage(frame, 0, i * height, width, height);
+        break;
+      }
+    }
+  });
+
+  let frame = 0;
+  function drawFrame () {
+    pc.clearRect(0, 0, preview.width, preview.height);
+    pc.drawImage(output, 0, frame * height, width, height, 0, 0, width, height);
+    frame = (frame + 1) % frames.length;
+  }
+
+  previewIntervalID = setInterval(drawFrame, 1000 / 20 * ticks);
+  drawFrame();
+}
+
+const gifSelector = document.getElementById('gif');
+const error = document.getElementById('error');
+const options = {
+  width: document.getElementById('width'),
+  height: document.getElementById('height'),
+  fit: document.getElementById('fit'),
+  background: document.getElementById('background'),
+  ticks: document.getElementById('ticks')
+};
+const isTransparent = document.getElementById('transparent');
+const preview = document.getElementById('preview');
+const pc = preview.getContext('2d');
+const outputDetails = document.getElementById('output-details');
+const output = document.getElementById('output');
+const oc = output.getContext('2d');
+const frameTime = document.getElementById('frametime');
+const downloadBtn = document.getElementById('download');
+
+Object.values(options).forEach(input => input.addEventListener('change', update));
+gifSelector.addEventListener('change', e => {
+  loadFile(gifSelector.files[0]);
+});
+
+// paste support (original behaviour)
+document.addEventListener('paste', e => {
+  loadFile(e.clipboardData.files[0]);
+});
+
+// reload frames if transparency mode changes (original behaviour)
+isTransparent.addEventListener('change', e => {
+  loadFrames();
+});
+
+// download (original behaviour)
+downloadBtn.addEventListener('click', e => {
+  output.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = 'NOME_DO_ITEM.png';
+    link.href = url;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  });
+});
+
+// nicer drag & drop (UI only)
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  dz.style.borderColor = 'rgba(124,92,255,.65)';
+});
+dz.addEventListener('dragleave', () => {
+  dz.style.borderColor = 'rgba(255,255,255,.22)';
+});
+dz.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dz.style.borderColor = 'rgba(255,255,255,.22)';
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  loadFile(f);
+});
+
+// initial UI
+setMiniStatus('warn','Esperando');
+update();
+    </script>
+  </body>
+</html>
